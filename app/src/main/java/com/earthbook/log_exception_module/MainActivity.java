@@ -51,9 +51,10 @@ public class MainActivity extends AppCompatActivity {
 
 
 
-        textView.append("myUid: " + android.os.Process.myUid());
-        textView.append("GIT_SHA: " + BuildConfig.GIT_SHA);
-        textView.append("BUILD_TIME: " + BuildConfig.BUILD_TIME);
+        textView.append("myUid: " + android.os.Process.myUid() + "\n");
+        textView.append("GIT_SHA: " + BuildConfig.GIT_SHA + "\n");
+        textView.append("BUILD_TIME: " + BuildConfig.BUILD_TIME + "\n\n\n");
+
         LogcatSession logcatSession = new LogcatSession(1000, Set.of("main"));
         // 訂閱狀態流
         logcatSession.clearLogs();
@@ -77,7 +78,7 @@ public class MainActivity extends AppCompatActivity {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(sb -> {
                             textView.append(sb);
-                            scrollView.fullScroll(View.FOCUS_DOWN);
+//                            scrollView.fullScroll(View.FOCUS_DOWN);
                         },
                         throwable -> System.err.println("Error receiving logs: " + throwable.getMessage()));
         disposables.add(disposable);
