@@ -2,4 +2,21 @@
 <resources>
     <string name="session_list_short">Log列表</string>
     <string name="session_list_long">查看所有會話</string>
+    <string name="session_action_title">Session 操作</string>
+    <string name="session_action_replay">回放</string>
+    <string name="session_action_export">匯出</string>
+    <string name="session_action_cancel">取消</string>
+    <string name="replay_play">播放</string>
+    <string name="replay_pause">暫停</string>
+    <string name="replay_speed_2x">2x</string>
+    <string name="replay_speed_8x">8x</string>
+    <string name="replay_emit_logcat">同步輸出到 Logcat</string>
+    <string name="replay_missing_session">缺少 Session ID</string>
+    <string name="replay_empty_session">此 Session 沒有日誌</string>
+    <string name="replay_load_failed">載入失敗：%1$s</string>
+    <string name="replay_ready">共 %1$d 筆，拖動時間軸後按播放</string>
+    <string name="replay_playing">回放中（%1$.0fx）</string>
+    <string name="replay_paused">已暫停</string>
+    <string name="replay_finished">回放完成</string>
+    <string name="replay_error">回放錯誤：%1$s</string>
 </resources>

@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey;
 @Entity(
         tableName = "log_entries",
         indices = {
+                @Index(value = {"session_id", "event_time_ms"}),
                 @Index(value = {"session_id", "timestamp_seconds"}),
                 @Index(value = {"log_level"}),
                 @Index(value = {"created_at"})
@@ -44,6 +45,9 @@ public class LogDbEntry {
     @ColumnInfo(name = "timestamp_nanos")
     private long timestampNanos;
 
+    @ColumnInfo(name = "event_time_ms")
+    private long eventTimeMs;
+
     @ColumnInfo(name = "message")
     private String message;
 
@@ -65,6 +69,12 @@ public class LogDbEntry {
         this.timestampNanos = timestampNanos;
         this.message = message;
         this.createdAt = System.currentTimeMillis();
+
+        long now = System.currentTimeMillis();
+        this.eventTimeMs = now;
+        this.timestampSeconds = now / 1000;
+        this.timestampNanos = (now % 1000) * 1_000_000L;
+        this.createdAt = now;
     }
 
     /**
@@ -206,4 +216,6 @@ public class LogDbEntry {
     public void setCreatedAt(long createdAt) {
         this.createdAt = createdAt;
     }
+    public long getEventTimeMs() { return eventTimeMs; }
+    public void setEventTimeMs(long eventTimeMs) { this.eventTimeMs = eventTimeMs; }
 }

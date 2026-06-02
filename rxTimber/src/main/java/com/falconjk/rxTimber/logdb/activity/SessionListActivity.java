@@ -7,8 +7,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -36,7 +34,7 @@ public class SessionListActivity extends AppCompatActivity {
     private final CompositeDisposable disposables = new CompositeDisposable();
     private ListView listView;
     private ProgressBar progressBar;
-    private ArrayAdapter<String> adapter;
+    private SessionListAdapter adapter;
     private LogExporter logExporter;
     private View loadingView;
 
@@ -60,11 +58,11 @@ public class SessionListActivity extends AppCompatActivity {
         // 設置空視圖
         listView.setEmptyView(loadingView);
 
-        // 設置點擊監聽器
+        // 點擊 Session 名稱區域 → 直接回放
         listView.setOnItemClickListener((parent, view, position, id) -> {
             String sessionId = adapter.getItem(position);
             if (sessionId != null) {
-                exportAndShareSession(sessionId);
+                openReplay(sessionId);
             }
         });
         listView.setOnItemLongClickListener((parent, view, position, id) -> {
@@ -84,6 +82,9 @@ public class SessionListActivity extends AppCompatActivity {
                         disposables.add(LogDatabase.getInstance(SessionListActivity.this)
                                 .logEntryDao()
                                 .deleteAllLogs()
+                                .andThen(LogDatabase.getInstance(SessionListActivity.this)
+                                        .logSessionDao()
+                                        .deleteAllSessions())
                                 .subscribeOn(Schedulers.io())
                                 .observeOn(AndroidSchedulers.mainThread())
                                 .subscribe(
@@ -167,6 +168,10 @@ public class SessionListActivity extends AppCompatActivity {
         }
     }
 
+    private void openReplay(String sessionId) {
+        Timber.startReplayActivity(SessionListActivity.this, sessionId);
+    }
+
     private void deleteSession(String sessionId) {
         new AlertDialog.Builder(this)
                 .setTitle("刪除 Session")
@@ -180,6 +185,7 @@ public class SessionListActivity extends AppCompatActivity {
         Disposable disposable = LogDatabase.getInstance(this)
                 .logEntryDao()
                 .deleteLogsBySession(sessionId)
+                .andThen(LogDatabase.getInstance(this).logSessionDao().deleteSession(sessionId))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
@@ -197,7 +203,18 @@ public class SessionListActivity extends AppCompatActivity {
     }
 
     private void setupAdapter() {
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1);
+        adapter = new SessionListAdapter();
+        adapter.setListener(new SessionListAdapter.SessionActionListener() {
+            @Override
+            public void onReplay(String sessionId) {
+                openReplay(sessionId);
+            }
+
+            @Override
+            public void onExport(String sessionId) {
+                exportAndShareSession(sessionId);
+            }
+        });
         listView.setAdapter(adapter);
     }
 
@@ -227,9 +244,7 @@ public class SessionListActivity extends AppCompatActivity {
     }
 
     private void updateSessionList(List<String> sessions) {
-        adapter.clear();
-        adapter.addAll(sessions);
-        adapter.notifyDataSetChanged();
+        adapter.setSessions(sessions);
 
         if (sessions.isEmpty()) {
             loadingView.setVisibility(View.VISIBLE);

@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 
+import com.falconjk.rxTimber.logdb.activity.LogReplayActivity;
 import com.falconjk.rxTimber.logdb.activity.SessionListActivity;
 import com.falconjk.rxTimber.logdb.core.Forest;
 import com.falconjk.rxTimber.logdb.core.LoggerInterface;
@@ -207,27 +208,40 @@ public final class Timber{
     }
 
     public static void startSessionActivity(Context context) {
-        if (context == null) {
-            return; // 防止 null context
+        startActivity(context, SessionListActivity.class, null);
+    }
+
+    /**
+     * 打開指定 Session 的日誌回放畫面。
+     */
+    public static void startReplayActivity(Context context, String sessionId) {
+        if (sessionId == null || sessionId.isEmpty()) {
+            return;
         }
+        Intent intent = new Intent();
+        intent.putExtra(LogReplayActivity.EXTRA_SESSION_ID, sessionId);
+        startActivity(context, LogReplayActivity.class, intent);
+    }
 
+    private static void startActivity(Context context, Class<?> activityClass, @Nullable Intent intent) {
+        if (context == null) {
+            return;
+        }
         try {
-            Intent intent = new Intent(context, SessionListActivity.class);
-
-            // 根據 Context 類型決定是否需要 NEW_TASK
+            if (intent == null) {
+                intent = new Intent(context, activityClass);
+            } else {
+                intent.setClass(context, activityClass);
+            }
             if (!(context instanceof Activity)) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             }
-
-            // 確保 Activity 存在
             if (intent.resolveActivity(context.getPackageManager()) != null) {
                 context.startActivity(intent);
             }
         } catch (ActivityNotFoundException e) {
-            // 處理 Activity 不存在的情況
             Timber.e(e, "ActivityNotFoundException");
         } catch (Exception e) {
-            // 處理其他異常
             Timber.e(e, "Exception");
         }
     }

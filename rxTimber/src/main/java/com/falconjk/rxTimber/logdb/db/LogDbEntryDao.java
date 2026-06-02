@@ -5,6 +5,8 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Transaction;
 
+import com.falconjk.rxTimber.logdb.replay.ReplayTimeRange;
+
 import java.util.List;
 
 import io.reactivex.rxjava3.core.Completable;
@@ -60,4 +62,14 @@ public interface LogDbEntryDao {
     @Query("DELETE FROM log_entries WHERE session_id = :sessionId AND LENGTH(message) > :maxMessageLength")
     @Transaction
     Completable deleteLargeMessages(String sessionId, int maxMessageLength);
+
+    @Query("SELECT * FROM log_entries WHERE session_id = :sessionId " +
+            "ORDER BY event_time_ms ASC, id ASC LIMIT :limit OFFSET :offset")
+    Single<List<LogDbEntry>> getLogsForReplayPage(String sessionId, int limit, int offset);
+
+    @Query("SELECT MIN(event_time_ms) AS minEventTimeMs, MAX(event_time_ms) AS maxEventTimeMs, " +
+            "COUNT(*) AS count FROM log_entries WHERE session_id = :sessionId")
+    Single<ReplayTimeRange> getReplayTimeRange(String sessionId);
+
+
 }

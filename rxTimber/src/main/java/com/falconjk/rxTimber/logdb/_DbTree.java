@@ -14,6 +14,7 @@ import com.falconjk.rxTimber.logdb.core.TimberUtil;
 import com.falconjk.rxTimber.logdb.core.Tree;
 import com.falconjk.rxTimber.logdb.db.LogDatabase;
 import com.falconjk.rxTimber.logdb.db.LogDbEntry;
+import com.falconjk.rxTimber.logdb.db.LogSessionEntity;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -47,6 +48,7 @@ class _DbTree extends Tree {
         this.context = application.getApplicationContext();
         this.currentSessionId = LaunchSession.getSession();
         LogDatabase.init(application);
+        registerSession();
 
         logSubject = PublishSubject.create();
         emergencyFlush = PublishSubject.create();
@@ -72,6 +74,10 @@ class _DbTree extends Tree {
                     // 重置緩衝區大小計數器
                     currentBufferSize.set(0);
                     return LogDatabase.getInstance(context).logEntryDao().insertLogs(logs)
+                            .andThen(LogDatabase.getInstance(context).logSessionDao()
+                                    .incrementLogCount(currentSessionId, logs.size()))
+                            .andThen(LogDatabase.getInstance(context).logSessionDao()
+                                    .touchEndedAt(currentSessionId, System.currentTimeMillis()))
                             .doOnComplete(() -> Log.d(TAG, "Logs saved to database successfully"));
                 })
                 .subscribe(
@@ -150,6 +156,23 @@ class _DbTree extends Tree {
                     disposables.clear();
             }
         });
+    }
+
+    private void registerSession() {
+        LogSessionEntity session = new LogSessionEntity(
+                currentSessionId,
+                System.currentTimeMillis(),
+                context.getPackageName()
+        );
+        Disposable sessionDisposable = LogDatabase.getInstance(context)
+                .logSessionDao()
+                .insertSession(session)
+                .subscribeOn(Schedulers.io())
+                .subscribe(
+                        () -> Log.d(TAG, "Session registered: " + currentSessionId),
+                        throwable -> Log.w(TAG, "Session register failed", throwable)
+                );
+        disposables.add(sessionDisposable);
     }
 
     @Override

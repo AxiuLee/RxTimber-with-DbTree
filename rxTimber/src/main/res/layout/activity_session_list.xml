@@ -77,7 +77,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="💡 短按分享 Session，長按刪除"
+            android:text="💡 點名稱或「回放」進入回放；「匯出」分享檔案；長按刪除"
             android:textColor="#7f8c8d"
             android:textSize="13sp" />
 
