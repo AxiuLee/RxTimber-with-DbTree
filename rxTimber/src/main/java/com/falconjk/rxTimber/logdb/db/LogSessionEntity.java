@@ -1,5 +1,6 @@
 package com.falconjk.rxTimber.logdb.db;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
@@ -7,6 +8,7 @@ import androidx.room.PrimaryKey;
 @Entity(tableName = "log_sessions")
 public class LogSessionEntity {
     @PrimaryKey
+    @NonNull
     @ColumnInfo(name = "session_id")
     public String sessionId;
 
@@ -22,7 +24,7 @@ public class LogSessionEntity {
     @ColumnInfo(name = "log_count")
     public int logCount;
 
-    public LogSessionEntity(String sessionId, long startedAtMs, String appPackage) {
+    public LogSessionEntity(@NonNull String sessionId, long startedAtMs, String appPackage) {
         this.sessionId = sessionId;
         this.startedAtMs = startedAtMs;
         this.appPackage = appPackage;
